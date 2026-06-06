@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi Chaparrita 🌌❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Segoe+UI&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #020208;
+            font-family: 'Playfair Display', 'Segoe UI', serif;
+            /* CORRECCIÓN INTERNA: Forzamos el centrado absoluto en toda la pantalla */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        
+        /* CONTENEDOR DE PÁGINAS FIJO Y CENTRADO */
+        .contenedor-interactivo {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 420px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .bloque-texto {
+            color: #ffffff;
+            text-shadow: 0 0 15px rgba(244, 143, 177, 0.9);
+            opacity: 0;
+            display: none;
+            transition: opacity 1.2s ease-in-out;
+            background: rgba(2, 2, 8, 0.75); /* Un poquito más oscuro para leer mejor */
+            padding: 35px 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(230, 197, 117, 0.3);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            text-align: center; /* Centra el texto por dentro */
+            width: 100%;
+        }
+
+        /* Activa el desvanecimiento de página */
+        .mostrar {
+            display: block;
+            opacity: 1;
+        }
+
+        h1 {
+            font-size: 30px;
+            font-weight: 400;
+            letter-spacing: 1px;
+            line-height: 1.4;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        p {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 18px;
+            line-height: 1.7;
+            color: #ffd1dc;
+            text-align: center;
+        }
+
+        /* DISEÑO DE BOTONES */
+        .btn-siguiente {
+            background: linear-gradient(135deg, #F3A0B1, #E37D93);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(227, 125, 147, 0.4);
+            margin-top: 25px;
+            display: inline-block;
+            font-family: 'Segoe UI', sans-serif;
+            transition: transform 0.2s;
+        }
+        .btn-siguiente:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-galaxia"></canvas>
+
+    <div class="contenedor-interactivo">
+        
+        <!-- PÁGINA 1 -->
+        <div id="paso1" class="bloque-texto">
+            <h1>hola chaparrita,</h1>
+            <p>Toca el botón para abrir este detalle que hice pensando en ti... ✨</p>
+            <button class="btn-siguiente" onclick="cambiarPagina('paso1', 'paso2', 'brote')">Abrir mensajito ✉️</button>
+        </div>
+
+        <!-- PÁGINA 2 -->
+        <div id="paso2" class="bloque-texto">
+            <p>se que piensas que no estoy para ti , y quizá sea lo q más necesitas y por eso hice este mensajito para ti ❤️✨</p>
+            <button class="btn-siguiente" onclick="cambiarPagina('paso2', 'paso3', 'lluvia')">quieres continuar ¿Sí? 💖</button>
+        </div>
+
+        <!-- PÁGINA 3 -->
+        <div id="paso3" class="bloque-texto">
+            <p>sabes que te quiero ❤️ y decir que mucho en realidad es poco 🥰 eres una excelente persona</p>
+            <button class="btn-siguiente" onclick="cambiarPagina('paso3', 'paso4', 'brote')">Siguiente página ✨</button>
+        </div>
+
+        <!-- PÁGINA 4 -->
+        <div id="paso4" class="bloque-texto">
+            <h2 style="font-size: 24px; color: #fff; margin-bottom: 15px; font-weight: normal; text-align: center;">Y para ser exactos...</h2>
+            <p style="font-weight: bold; font-size: 20px; margin-bottom: 25px; color: #ffffff; text-align: center;">eres una de mis personas favoritas 😍🤭</p>
+            <p style="font-size: 16px; color: #ffb3c1; border-top: 1px dashed rgba(255,255,255,0.2); padding-top: 15px; text-align: center;">
+                cada que te sientas mal puedes abrir este mensajito<br><br>
+                <strong>recuerda que te quiero mucho 🥰 y vales demasiado !!</strong>
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas-galaxia');
+        const ctx = canvas.getContext('2d');
+
+        function ajustarCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            // Actualizar centro real en caso de rotar pantalla
+            centroX = canvas.width / 2;
+            centroY = canvas.height / 2;
+        }
+
+        // --- MOTOR DE LA GALAXIA ---
+        const numeroEstrellas = 1000;
+        const estrellas = [];
+        const brazos = 3; 
+        const coloresGalaxia = ['rgba(138, 43, 226, ', 'rgba(0, 191, 255, ', 'rgba(244, 143, 177, ', 'rgba(255, 255, 255, '];
+
+        let centroX = window.innerWidth / 2;
+        let centroY = window.innerHeight / 2;
+
+        ajustarCanvas();
+        window.addEventListener('resize', ajustarCanvas);
+
+        const listaEmojisCursor = ['❤️', '💖', '🥰', '😍', '🌹', '✨'];
+        const listaFloresCorazones = ['🌸', '🌹', '🌷', '🌻', '🌼', '❤️', '💖', '💘', '💝', '🥰'];
+        const particulas = [];
+
+        class Estrella {
+            constructor() { this.reiniciar(true); }
+            reiniciar(inicioAleatorio = false) {
+                const brazoAsignado = Math.floor(Math.random() * brazos);
+                this.anguloBase = (brazoAsignado * (2 * Math.PI / brazos));
+                const maxRadio = Math.max(canvas.width, canvas.height) * 0.6;
+                this.radio = inicioAleatorio ? Math.random() * maxRadio : maxRadio * (Math.random() * 0.4 + 0.6);
+                this.giro = this.radio * 0.005; 
+                this.dispersionX = (Math.random() - 0.5) * (this.radio * 0.3);
+                this.dispersionY = (Math.random() - 0.5) * (this.radio * 0.3);
+                this.tamano = Math.random() * 1.5 + 0.2;
+                this.velocidadOrbita = (Math.random() * 0.008 + 0.004) * (100 / (this.radio + 50));
+                this.velocidadAtraccion = Math.random() * 0.4 + 0.2;
+                this.colorBase = coloresGalaxia[Math.floor(Math.random() * coloresGalaxia.length)];
+                this.alfa = Math.random() * 0.5 + 0.5;
+            }
+            actualizar() {
+                this.anguloBase += this.velocidadOrbita;
+                this.radio -= this.velocidadAtraccion;
+                this.giro = this.radio * 0.006;
+                this.x = centroX + Math.cos(this.anguloBase + this.giro) * this.radio + this.dispersionX;
+                this.y = centroY + Math.sin(this.anguloBase + this.giro) * this.radio + this.dispersionY;
+                if (this.radio <= 5 || this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                    this.reiniciar(false);
+                }
+            }
+            dibujar() {
+                ctx.beginPath();
+                ctx.fillStyle = this.colorBase + this.alfa + ")";
+                ctx.arc(this.x, this.y, this.tamano, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        class ParticulaDinamica {
+            constructor(x, y, tipo = 'cursor', fuenteEmojis = listaEmojisCursor) {
+                this.x = x;
+                this.y = y;
+                this.emoji = fuenteEmojis[Math.floor(Math.random() * fuenteEmojis.length)];
+                this.tamano = Math.floor(Math.random() * 16) + 18; 
+                
+                if (tipo === 'galaxia') {
+                    const angulo = Math.random() * Math.PI * 2;
+                    const fuerza = Math.random() * 5 + 2;
+                    this.velocidadX = Math.cos(angulo) * fuerza;
+                    this.velocidadY = Math.sin(angulo) * fuerza;
+                } else if (tipo === 'lluvia') {
+                    this.velocidadX = (Math.random() - 0.5) * 2;
+                    this.velocidadY = Math.random() * 3 + 2;
+                } else {
+                    this.velocidadX = (Math.random() - 0.5) * 2.5;
+                    this.velocidadY = (Math.random() - 0.5) * 2.5 - 0.5;
+                }
+                
+                this.anguloRotacion = Math.random() * Math.PI * 2;
+                this.velocidadRotacion = (Math.random() - 0.5) * 0.06;
+                this.opacidad = 1.0;
+                this.velocidadMuerte = Math.random() * 0.012 + 0.008;
+            }
+            actualizar() {
+                this.x += this.velocidadX;
+                this.y += this.velocidadY;
+                this.anguloRotacion += this.velocidadRotacion;
+                this.opacidad -= this.velocidadMuerte;
+            }
+            dibujar() {
+                ctx.save();
+                ctx.globalAlpha = this.opacidad;
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.anguloRotacion);
+                ctx.font = `${this.tamano}px serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = '#ff69b4';
+                ctx.fillText(this.emoji, 0, 0);
+                ctx.restore();
+            }
+        }
+
+        for (let i = 0; i < numeroEstrellas; i++) estrellas.push(new Estrella());
+
+        function crearBroteDesdeGalaxia(cantidad) {
+            for (let i = 0; i < cantidad; i++) {
+                particulas.push(new ParticulaDinamica(centroX, centroY, 'galaxia', listaFloresCorazones));
+            }
+        }
+
+        let intervaloLluvia;
+        function activarLluviaMasiva() {
+            if (intervaloLluvia) clearInterval(intervaloLluvia);
+            intervaloLluvia = setInterval(() => {
+                const xAleatoria = Math.random() * canvas.width;
+                particulas.push(new ParticulaDinamica(xAleatoria, -30, 'lluvia', listaFloresCorazones));
+            }, 60);
+        }
+
+        function registrarMovimiento(clientX, clientY) {
+            // El centro de la galaxia ahora se mueve solo si la interacción es lejos de las tarjetas
+            if (Math.random() < 0.4) { 
+                particulas.push(new ParticulaDinamica(clientX, clientY, 'cursor', listaEmojisCursor));
+            }
+        }
+        window.addEventListener('mousemove', (e) => registrarMovimiento(e.clientX, e.clientY));
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) registrarMovimiento(e.touches[0].clientX, e.touches[0].clientY);
+        });
+
+        function animar() {
+            ctx.fillStyle = 'rgba(2, 2, 8, 0.14)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            estrellas.forEach(estrella => { estrella.actualizar(); estrella.dibujar(); });
+            for (let i = particulas.length - 1; i >= 0; i--) {
+                const p = particulas[i];
+                p.actualizar(); p.dibujar();
+                if (p.opacidad <= 0) particulas.splice(i, 1);
+            }
+            requestAnimationFrame(animar);
+        }
+        animar();
+
+        // --- SISTEMA DE NAVEGACIÓN ---
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.getElementById('paso1').classList.add('mostrar');
+            }, 500);
+        });
+
+        function cambiarPagina(idPaginaActual, idPaginaSiguiente, efectoVisual) {
+            const actual = document.getElementById(idPaginaActual);
+            const siguiente = document.getElementById(idPaginaSiguiente);
+
+            actual.classList.remove('mostrar');
+
+            if (efectoVisual === 'brote') {
+                crearBroteDesdeGalaxia(50);
+            } else if (efectoVisual === 'lluvia') {
+                activarLluviaMasiva();
+            }
+
+            setTimeout(() => {
+                siguiente.classList.add('mostrar');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
